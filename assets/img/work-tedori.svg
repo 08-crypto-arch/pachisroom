@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- 手取りシミュレーター：正社員（かばん）とフリーランス（ノートPC）、手元に残るお金（コイン） -->
+  <g stroke="#2b2b2b" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <!-- かばん（正社員） -->
+    <path d="M38 40 h34 v14 h-8 v-6 h-18 v6 h-8 z" fill="#3f4b5c"/>
+    <rect x="18" y="52" width="74" height="52" rx="8" fill="#4a6fa5"/>
+    <path d="M18 74 h74" fill="none"/>
+    <rect x="48" y="68" width="14" height="12" rx="2" fill="#f2c14e"/>
+    <!-- ノートPC（フリーランス） -->
+    <rect x="116" y="36" width="64" height="44" rx="5" fill="#cfd8dc"/>
+    <rect x="124" y="44" width="48" height="28" rx="2" fill="#8fd3c1"/>
+    <path d="M106 80 h84 l-6 16 h-72 z" fill="#9aa5ab"/>
+    <!-- コインの山（手取り） -->
+    <ellipse cx="100" cy="170" rx="36" ry="10" fill="#e0a526"/>
+    <path d="M64 158 v12 a36 10 0 0 0 72 0 v-12" fill="#e0a526"/>
+    <ellipse cx="100" cy="158" rx="36" ry="10" fill="#f2c14e"/>
+    <path d="M64 146 v12 a36 10 0 0 0 72 0 v-12" fill="#e0a526"/>
+    <ellipse cx="100" cy="146" rx="36" ry="10" fill="#f2c14e"/>
+    <!-- 立てたコイン -->
+    <circle cx="100" cy="120" r="22" fill="#f6d36b"/>
+  </g>
+  <!-- 円マーク -->
+  <g stroke="#a86b00" stroke-width="4.5" stroke-linecap="round" fill="none">
+    <path d="M91 108 l9 11 l9 -11 M100 119 v14 M92 122 h16 M92 128 h16"/>
+  </g>
+  <!-- 比較を表す矢印 -->
+  <g stroke="#2b2b2b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M58 116 q-8 14 6 26 M58 136 l6 6 l-8 2"/>
+    <path d="M150 112 q10 16 -6 30 M150 136 l-6 6 l8 2"/>
+  </g>
+</svg>
