@@ -501,8 +501,6 @@ ul { list-style: none; margin: 0; padding: 0; }
 .work-thumb-2 { background: #fff0f4; }
 .work-thumb-3 { background: #fff8e6; }
 .work-thumb-4 { background: #eefaf1; }
-.work-thumb-5 { background: #eef2ee; }
-.work-thumb-6 { background: #fdf0ea; }
 
 .work-body { padding: 20px 22px 24px; }
 
@@ -537,6 +535,50 @@ ul { list-style: none; margin: 0; padding: 0; }
   font-size: 0.95rem;
   font-weight: 700;
   color: var(--text-soft);
+}
+
+/* ---------- 作ったツール（横長の1行リンク） ---------- */
+.tool-list-label {
+  margin: 48px 0 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent-dark);
+}
+
+.tool-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.tool-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 24px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.tool-row:hover { transform: translateX(4px); border-color: var(--accent); }
+
+.tool-row-name {
+  flex: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.tool-row-text { flex: 1; color: var(--text-soft); font-size: 0.9rem; }
+.tool-row-arrow { flex: none; color: var(--accent-dark); font-weight: 700; }
+
+/* スマホでは名前と説明を縦に並べる */
+@media (max-width: 640px) {
+  .tool-row { flex-wrap: wrap; gap: 4px 12px; padding: 16px 18px; }
+  .tool-row-name { flex: 1; }
+  .tool-row-text { order: 3; flex-basis: 100%; }
 }
 
 /* ---------- 作品の詳細ポップアップ ---------- */
