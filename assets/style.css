@@ -3,22 +3,30 @@
    ========================================================== */
 
 :root {
-  --bg: #fbf6ec;
-  --bg-alt: #f2ede0;
+  /* パレット：Floral White / Cerulean / Pacific Blue / Tangerine Dream / Pink Mist */
+  --bg: #faf7ed;
+  --primary: #3085a4;         /* メインの青（大きな面・ボタンの枠など） */
+  --primary-dark: #276f8a;    /* 小さな文字やラベル用（背景の上で読みやすい濃さ） */
+  --secondary: #77aec0;
+  --secondary-soft: #ddebf0;  /* Pacific Blue をうすめた面（ラベル・サムネの背景） */
+  --accent: #f5af91;          /* Tangerine Dream：ボタンなどの差し色 */
+  --accent-hover: #f09a76;
+  --pink: #e39db0;
+  --pink-soft: #f9e4ea;
+  --accent-soft: #fce8de;
+  --bg-alt: #e8f0f0;
   --panel: #ffffff;
   --text: #4a3f33;
   --text-soft: #8a7d6b;
-  --accent: #ff6f59;
-  --accent-dark: #e2543f;
-  --accent-2: #5aa9e6;
-  --accent-3: #ffc94a;
-  --border: #e7ddc9;
+  --border: #d9e4e6;
+  --footer-bg: #1f4a5b;
   --shadow: 0 10px 30px rgba(74, 63, 51, 0.1);
   --radius-lg: 28px;
   --radius-md: 18px;
   --radius-sm: 12px;
   --font-display: "M PLUS Rounded 1c", "Quicksand", sans-serif;
   --font-body: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+  --font-script: "Caveat", "Segoe Script", cursive;
 }
 
 * { box-sizing: border-box; }
@@ -52,7 +60,7 @@ ul { list-style: none; margin: 0; padding: 0; }
   font-size: 0.92rem;
   border: 2px solid transparent;
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
   white-space: nowrap;
 }
 .btn:hover { transform: translateY(-2px); }
@@ -60,10 +68,9 @@ ul { list-style: none; margin: 0; padding: 0; }
 
 .btn-primary {
   background: var(--accent);
-  color: #fff;
-  box-shadow: 0 8px 18px rgba(255, 111, 89, 0.35);
+  color: var(--text);
 }
-.btn-primary:hover { background: var(--accent-dark); }
+.btn-primary:hover { background: var(--accent-hover); }
 
 .btn-ghost {
   background: transparent;
@@ -76,7 +83,7 @@ ul { list-style: none; margin: 0; padding: 0; }
   border-color: var(--border);
   color: var(--text);
 }
-.btn-outline:hover { border-color: var(--accent); color: var(--accent-dark); }
+.btn-outline:hover { border-color: var(--primary); color: var(--primary-dark); }
 
 .btn-lg { padding: 14px 30px; font-size: 1rem; }
 
@@ -85,7 +92,7 @@ ul { list-style: none; margin: 0; padding: 0; }
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(251, 246, 236, 0.85);
+  background: rgba(250, 247, 237, 0.85);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
 }
@@ -187,15 +194,17 @@ ul { list-style: none; margin: 0; padding: 0; }
   .room-stage { flex: 1; min-width: 0; }
 }
 
+/* 背景なしの筆記体。少し傾けて、手書きのメモのようなアクセントにする */
 .hero-eyebrow {
+  --eyebrow-tilt: -3deg;
   display: inline-block;
+  font-family: var(--font-script);
   font-weight: 700;
-  color: var(--accent-dark);
-  background: #fff0ea;
-  padding: 6px 14px;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  margin: 0 0 16px;
+  font-size: 1.7rem;
+  line-height: 1.2;
+  color: var(--accent);
+  transform: rotate(var(--eyebrow-tilt));
+  margin: 0 0 12px;
 }
 
 .hero-title {
@@ -249,7 +258,7 @@ ul { list-style: none; margin: 0; padding: 0; }
   padding: 8px 18px;
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--accent-dark);
+  color: var(--primary-dark);
   background: #fff;
   border: 2px solid var(--border);
   border-radius: 999px;
@@ -383,7 +392,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 
 .section-eyebrow {
   font-weight: 700;
-  color: var(--accent-dark);
+  color: var(--primary-dark);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   font-size: 0.8rem;
@@ -447,7 +456,7 @@ ul { list-style: none; margin: 0; padding: 0; }
   font-weight: 500;
   font-size: 0.85rem;
   color: #fff;
-  background: var(--accent-2);
+  background: var(--primary-dark);
   padding: 4px 12px;
   border-radius: 999px;
 }
@@ -497,10 +506,10 @@ ul { list-style: none; margin: 0; padding: 0; }
 }
 .work-thumb img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
 
-.work-thumb-1 { background: #eaf3ff; }
-.work-thumb-2 { background: #fff0f4; }
-.work-thumb-3 { background: #fff8e6; }
-.work-thumb-4 { background: #eefaf1; }
+.work-thumb-1 { background: var(--secondary-soft); }
+.work-thumb-2 { background: var(--pink-soft); }
+.work-thumb-3 { background: var(--accent-soft); }
+.work-thumb-4 { background: #f3eedd; }
 
 .work-body { padding: 20px 22px 24px; }
 
@@ -508,8 +517,8 @@ ul { list-style: none; margin: 0; padding: 0; }
   display: inline-block;
   font-size: 0.72rem;
   font-weight: 700;
-  color: var(--accent-dark);
-  background: #fff0ea;
+  color: var(--primary-dark);
+  background: var(--secondary-soft);
   padding: 3px 10px;
   border-radius: 999px;
   margin-bottom: 10px;
@@ -543,7 +552,7 @@ ul { list-style: none; margin: 0; padding: 0; }
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: var(--accent-dark);
+  color: var(--primary-dark);
 }
 
 .tool-list {
@@ -564,7 +573,7 @@ ul { list-style: none; margin: 0; padding: 0; }
   border-radius: var(--radius-sm);
   transition: transform 0.2s ease, border-color 0.2s ease;
 }
-.tool-row:hover { transform: translateX(4px); border-color: var(--accent); }
+.tool-row:hover { transform: translateX(4px); border-color: var(--primary); }
 
 .tool-row-name {
   flex: none;
@@ -572,7 +581,7 @@ ul { list-style: none; margin: 0; padding: 0; }
   font-weight: 700;
 }
 .tool-row-text { flex: 1; color: var(--text-soft); font-size: 0.9rem; }
-.tool-row-arrow { flex: none; color: var(--accent-dark); font-weight: 700; }
+.tool-row-arrow { flex: none; color: var(--primary-dark); font-weight: 700; }
 
 /* スマホでは名前と説明を縦に並べる */
 @media (max-width: 640px) {
@@ -622,7 +631,6 @@ body:has(.work-modal[open]) { overflow: hidden; }
   font-size: 1.4rem;
   line-height: 1;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(74, 63, 51, 0.2);
   transition: transform 0.2s ease;
 }
 .work-modal-close:hover { transform: scale(1.1); }
@@ -654,7 +662,7 @@ body:has(.work-modal[open]) { overflow: hidden; }
 
 /* 「強み」カードは他のカードより目立たせるため、横いっぱいに広げる */
 .skill-group-wide {
-  --point-bg: #eb6b57;
+  --point-bg: var(--primary);
   grid-column: 1 / -1;
   background: var(--point-bg);
   border-color: var(--point-bg);
@@ -662,7 +670,7 @@ body:has(.work-modal[open]) { overflow: hidden; }
 }
 .skill-group-wide .skill-tags span {
   background: #fff;
-  color: var(--point-bg);
+  color: var(--primary-dark);
 }
 .skill-note {
   margin: 14px 0 0;
@@ -695,7 +703,7 @@ body:has(.work-modal[open]) { overflow: hidden; }
 .contact-mail {
   display: inline-block;
   font-weight: 700;
-  color: var(--accent-dark);
+  color: var(--primary-dark);
   border-bottom: 2px solid currentColor;
   word-break: break-all;
 }
@@ -731,8 +739,8 @@ body:has(.work-modal[open]) { overflow: hidden; }
 
 /* ---------- フッター ---------- */
 .site-footer {
-  background: #2f2a24;
-  color: #e9e2d3;
+  background: var(--footer-bg);
+  color: var(--bg);
   padding: 40px 24px;
 }
 .footer-inner {
