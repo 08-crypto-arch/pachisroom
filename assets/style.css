@@ -20,9 +20,11 @@
   --font-display: "M PLUS Rounded 1c", "Quicksand", sans-serif;
   --font-body: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
   --font-script: "Caveat", "Segoe Script", cursive;
-  /* 背景の紙のざらつき（茶色の細かい粒を、背景色の上に薄く重ねる。粒の濃さは feColorMatrix の最後の行 0.16 と -0.04 で決まる） */
-  --texture-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.29 0 0 0 0 0.25 0 0 0 0 0.2 0.16 0 0 0 -0.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --texture-size: 160px;
+  /* 帯セクションの花チェック柄：画像の上に帯の色を重ねて薄めている（veil が小さいほど柄が濃く見える） */
+  --texture-image: url("img/texture-flower.jpg");
+  --texture-size: 720px;
+  --texture-veil: 0.6;
+  --bg-alt-veil: rgba(242, 237, 224, var(--texture-veil));
 }
 
 * { box-sizing: border-box; }
@@ -33,9 +35,7 @@ body {
   margin: 0;
   font-family: var(--font-body);
   color: var(--text);
-  background-color: var(--bg);
-  background-image: var(--texture-paper);
-  background-size: var(--texture-size);
+  background: var(--bg);
   line-height: 1.8;
   -webkit-font-smoothing: antialiased;
 }
@@ -387,8 +387,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 .section { padding: 88px 24px; }
 .section-alt {
   background-color: var(--bg-alt);
-  background-image: var(--texture-paper);
-  background-size: var(--texture-size);
+  background-image: linear-gradient(var(--bg-alt-veil), var(--bg-alt-veil)), var(--texture-image);
+  background-size: auto, var(--texture-size);
 }
 .section-inner { max-width: 1100px; margin: 0 auto; }
 
