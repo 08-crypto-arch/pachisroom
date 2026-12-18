@@ -564,8 +564,121 @@ function screenToSVG(e) {
   return pt.matrixTransform(svg.getScreenCTM().inverse());
 }
 
+// ---- 時刻の押し出し処理 ----
+// 項目を広げたら隣を押し出し（隣は最低 MIN_DURATION 分残し、足りなければさらに先を押す）、
+// 縮めたら接していた隣が伸びてすき間を埋める
+const DAY_MINUTES      = 1440;
+const HALF_DAY_MINUTES = DAY_MINUTES / 2;
+const MIN_DURATION     = 15; // 1項目の最短の長さ（分）
+
+function toMinutes(timeStr) {
+  const [h, m] = timeStr.split(':').map(Number);
+  return h * 60 + m;
+}
+
+// 0〜1439 の範囲に収める
+function wrapMinutes(min) {
+  return ((min % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES;
+}
+
+function toTimeStr(min) {
+  const v = wrapMinutes(min);
+  return `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`;
+}
+
+// from から to までの、近いほうの向きの差（-720〜+719 分）
+function signedDiff(to, from) {
+  return wrapMinutes(to - from + HALF_DAY_MINUTES) - HALF_DAY_MINUTES;
+}
+
+// 項目の長さ（分）。開始と終了が同じなら丸1日とみなす
+function durationOf(entry) {
+  return wrapMinutes(toMinutes(entry.end) - toMinutes(entry.start)) || DAY_MINUTES;
+}
+
+// 項目どうしが重なっていないか確認する（items: { start: 分, length: 分 } の配列）
+function isValidLayout(items) {
+  if (items.some(it => it.length < MIN_DURATION)) return false;
+  if (items.reduce((sum, it) => sum + it.length, 0) > DAY_MINUTES) return false;
+  const sorted = [...items].sort((a, b) => a.start - b.start);
+  return sorted.every((it, i) => {
+    const nextStart = i + 1 < sorted.length ? sorted[i + 1].start : sorted[0].start + DAY_MINUTES;
+    return it.start + it.length <= nextStart;
+  });
+}
+
+// target の時間帯を変える。位置は「target の今の開始時刻を 0 とした分」で指定する
+// （relStart がマイナスなら開始を前へ、relEnd が今の長さより大きければ終了を後ろへ広げる）
+// 重なりが解消できないときは何も変えずに false を返す
+function changeEntryTime(target, relStart, relEnd) {
+  const base   = toMinutes(target.start);
+  const oldLen = durationOf(target);
+  const newLen = relEnd - relStart;
+  const others = entries.filter(e => e !== target);
+  if (newLen < MIN_DURATION || newLen > DAY_MINUTES - others.length * MIN_DURATION) return false;
+
+  // ほかの項目を、target の開始を 0 とした位置に並べる（s: 開始, e: 終了）
+  const items = others
+    .map(entry => {
+      const s = wrapMinutes(toMinutes(entry.start) - base);
+      return { entry, s, e: s + durationOf(entry) };
+    })
+    .sort((a, b) => a.s - b.s);
+
+  // 終了側：縮めたら、接していた後ろの項目が伸びて埋める
+  if (relEnd < oldLen) {
+    const follower = items.find(it => it.s === oldLen);
+    if (follower) follower.s = relEnd;
+  }
+  // 終了側：重なった後ろの項目を順に押し出す
+  let limit = relEnd;
+  for (const it of items) {
+    if (it.s >= limit) break;
+    it.s = limit;
+    if (it.e - it.s < MIN_DURATION) it.e = it.s + MIN_DURATION;
+    limit = it.e;
+  }
+
+  // 開始側：縮めたら、接していた前の項目が伸びて埋める
+  if (relStart > 0) {
+    const follower = items.find(it => it.e === DAY_MINUTES);
+    if (follower) follower.e = DAY_MINUTES + relStart;
+  }
+  // 開始側：重なった前の項目を順に押し出す（1日前の位置として扱う）
+  limit = relStart + DAY_MINUTES;
+  for (const it of [...items].reverse()) {
+    if (it.e <= limit) break;
+    it.e = limit;
+    if (it.e - it.s < MIN_DURATION) it.s = it.e - MIN_DURATION;
+    limit = it.s;
+  }
+
+  const layout = items.map(it => ({ start: wrapMinutes(base + it.s), length: it.e - it.s }));
+  layout.push({ start: wrapMinutes(base + relStart), length: newLen });
+  if (!isValidLayout(layout)) return false;
+
+  // 問題がなければ反映する
+  items.forEach(it => {
+    it.entry.start = toTimeStr(base + it.s);
+    it.entry.end   = toTimeStr(base + it.e);
+  });
+  target.start = toTimeStr(base + relStart);
+  target.end   = toTimeStr(base + relEnd);
+  return true;
+}
+
+// 編集パネルの時刻欄を、今のデータに合わせる
+function syncTimeInputs() {
+  entries.forEach(entry => {
+    const startIn = document.querySelector(`input[data-id="${entry.id}"][data-t="start"]`);
+    const endIn   = document.querySelector(`input[data-id="${entry.id}"][data-t="end"]`);
+    if (startIn) startIn.value = entry.start;
+    if (endIn)   endIn.value   = entry.end;
+  });
+}
+
 // ---- 時間ドラッグ状態 ----
-let timeDragState = null; // { entry, prevEntry }
+let timeDragState = null; // { starts, ends, time }
 
 function angleToTime(angleDeg) {
   // SVGのatan2角度(0=右)→時刻に変換、15分スナップ
@@ -929,8 +1042,8 @@ function renderChart() {
     const onTimeDragStart = (e) => {
       e.preventDefault(); e.stopPropagation();
       pushHistory();
-      // このハンドルに紐づく全 start/end エントリを記憶
-      timeDragState = { starts, ends };
+      // このハンドルに紐づく start/end エントリと、今の時刻を記憶
+      timeDragState = { starts, ends, time: timeStr };
       handle.setAttribute('cursor', 'grabbing');
     };
     handle.addEventListener('mousedown',  onTimeDragStart);
@@ -992,18 +1105,25 @@ function onTimeDragMove(e) {
   const angleDeg = Math.atan2(svgP.y, svgP.x) * 180 / Math.PI;
   const newTime  = angleToTime(angleDeg);
 
-  // このハンドルに紐づく全エントリの start / end を更新
-  timeDragState.starts.forEach(entry => {
-    entry.start = newTime;
-    const inp = document.querySelector(`input[data-id="${entry.id}"][data-t="start"]`);
-    if (inp) inp.value = newTime;
-  });
-  timeDragState.ends.forEach(entry => {
-    entry.end = newTime;
-    const inp = document.querySelector(`input[data-id="${entry.id}"][data-t="end"]`);
-    if (inp) inp.value = newTime;
-  });
+  const delta = signedDiff(toMinutes(newTime), toMinutes(timeDragState.time));
+  if (delta === 0) return;
 
+  // 後ろへ動かすなら「ここで終わる項目」を広げ、前へ動かすなら「ここから始まる項目」を広げる
+  // （広げた側が隣を押し出し、反対側の隣は接したままついてくる）
+  const ending   = timeDragState.ends[0];
+  const starting = timeDragState.starts[0];
+  let moved = false;
+  if (delta > 0) {
+    if (ending)        moved = changeEntryTime(ending, 0, durationOf(ending) + delta);
+    else if (starting) moved = changeEntryTime(starting, delta, durationOf(starting));
+  } else {
+    if (starting)      moved = changeEntryTime(starting, delta, durationOf(starting));
+    else if (ending)   moved = changeEntryTime(ending, 0, durationOf(ending) + delta);
+  }
+  if (!moved) return; // これ以上押し出せないときは止まる
+
+  timeDragState.time = newTime;
+  syncTimeInputs();
   renderChart();
 }
 
@@ -1141,7 +1261,15 @@ function renderList() {
     startIn.type = 'time';
     startIn.value = entry.start;
     startIn.dataset.id = entry.id; startIn.dataset.t = 'start';
-    startIn.addEventListener('change', () => { pushHistory(); entry.start = startIn.value; renderChart(); });
+    startIn.addEventListener('change', () => {
+      if (!startIn.value) { startIn.value = entry.start; return; }
+      // 終了時刻はそのままにして、開始時刻だけを動かす
+      const oldLen = durationOf(entry);
+      const newLen = wrapMinutes(toMinutes(entry.end) - toMinutes(startIn.value)) || DAY_MINUTES;
+      pushHistory();
+      if (!changeEntryTime(entry, oldLen - newLen, oldLen)) history.pop(); // 変えられなければ元に戻す
+      updateHistoryBtns(); syncTimeInputs(); renderChart();
+    });
 
     const arrow = document.createElement('span');
     arrow.textContent = '→';
@@ -1151,7 +1279,14 @@ function renderList() {
     endIn.type = 'time';
     endIn.value = entry.end;
     endIn.dataset.id = entry.id; endIn.dataset.t = 'end';
-    endIn.addEventListener('change', () => { pushHistory(); entry.end = endIn.value; renderChart(); });
+    endIn.addEventListener('change', () => {
+      if (!endIn.value) { endIn.value = entry.end; return; }
+      // 開始時刻はそのままにして、終了時刻だけを動かす
+      const newLen = wrapMinutes(toMinutes(endIn.value) - toMinutes(entry.start)) || DAY_MINUTES;
+      pushHistory();
+      if (!changeEntryTime(entry, 0, newLen)) history.pop(); // 変えられなければ元に戻す
+      updateHistoryBtns(); syncTimeInputs(); renderChart();
+    });
 
     times.append(startIn, arrow, endIn);
     card.append(top, times);
@@ -1178,17 +1313,24 @@ colorPicker.addEventListener('input', () => {
 
 // ---- 追加ボタン ----
 document.getElementById('addBtn').addEventListener('click', () => {
-  pushHistory();
+  const NEW_ENTRY_MINUTES = 60; // 追加した項目の最初の長さ
   const lastEnd = entries.length > 0 ? entries[entries.length - 1].end : '12:00';
-  const [lh, lm] = lastEnd.split(':').map(Number);
-  const endH = String((lh + 1) % 24).padStart(2, '0');
-  const autoEnd = `${endH}:${String(lm).padStart(2, '0')}`;
-  entries.push({
-    id: nextId++, name: '',
+  const newEntry = {
+    id: nextId, name: '',
     color: `hsl(${Math.random() * 360 | 0},65%,72%)`,
-    start: lastEnd, end: autoEnd,
+    start: lastEnd, end: toTimeStr(toMinutes(lastEnd) + NEW_ENTRY_MINUTES),
     labelDx: 0, labelDy: 0, labelSize: null,
-  });
+  };
+  pushHistory();
+  entries.push(newEntry);
+  // 追加した場所にある項目を押し出す。空きが足りなければ追加しない
+  if (!changeEntryTime(newEntry, 0, NEW_ENTRY_MINUTES)) {
+    entries = JSON.parse(history.pop());
+    updateHistoryBtns();
+    alert('これ以上追加できる時間がありません。ほかの項目を短くしてから追加してください。');
+    return;
+  }
+  nextId++;
   renderList(); renderChart();
   const cards = document.querySelectorAll('.entry-card');
   cards[cards.length - 1]?.querySelector('.entry-name').focus();
