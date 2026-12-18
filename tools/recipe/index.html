@@ -268,6 +268,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft);
   }
   .field ::placeholder { color: #c1b19c; }
+  /* プルダウン（入力欄と同じ見た目＋右端に▼） */
+  .field select {
+    width: 100%; padding: 11px 40px 11px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+    font-size: 16px; line-height: 1.7; cursor: pointer;
+    -webkit-appearance: none; appearance: none;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2385735f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .field select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .field select.is-empty { color: #c1b19c; }
+  .field select option { color: var(--ink); }
   .field textarea { min-height: 120px; resize: vertical; }
   .hint { color: var(--ink-soft); font-size: 0.78rem; font-weight: normal; }
   .check-list { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -509,7 +520,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
       <div class="field">
         <label for="f-servings">何人分</label>
-        <input type="text" id="f-servings" maxlength="20" placeholder="例：2人分">
+        <select id="f-servings"></select>
       </div>
       <div class="field">
         <span class="label">フォルダ <span class="hint">（いくつでも選べます）</span></span>
@@ -705,6 +716,7 @@ const CSV_COLUMNS = [
   ['updatedAt', '更新日'],
 ];
 const FOLDER_SEPARATOR = ' / ';  // CSVで複数のフォルダをつなぐ区切り
+const MAX_SERVINGS = 8;  // 「何人分」のプルダウンで選べる最大人数
 const MAX_STAGGER_ITEMS = 10;  // 一覧カードを順番にふわっと出す時、遅らせるのは最初の何枚までか
 const STEP_NUMBER_PATTERN = /^\s*(?:\d+[.)．）、]|[①-⑳]|[・\-*])\s*/;  // 作り方の行頭の「1.」「①」「・」など
 const AMOUNT_SPLIT_PATTERN = /^(.+?)[\s　]+([^\s　]+)$/;  // 「じゃがいも 3個」→ 名前と分量
@@ -1046,12 +1058,29 @@ $('detail-delete').addEventListener('click', () => {
 });
 
 // ===== 登録・編集 =====
+// 「何人分」のプルダウンを作る。以前に手入力した「4人前」など一覧にない値も、消えないよう選択肢に残す
+function renderServingsOptions(current) {
+  const values = Array.from({ length: MAX_SERVINGS }, (_, i) => `${i + 1}人分`);
+  if (current && !values.includes(current)) values.push(current);
+  const select = $('f-servings');
+  select.innerHTML = `<option value="">選択しない</option>`
+    + values.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+  select.value = current;
+  updateServingsColor();
+}
+
+// 未選択の時は、ほかの入力欄の「例：」と同じ薄い色にする
+function updateServingsColor() {
+  $('f-servings').classList.toggle('is-empty', !$('f-servings').value);
+}
+$('f-servings').addEventListener('change', updateServingsColor);
+
 function openEdit(id) {
   editingId = id;
   const r = id ? state.recipes.find(r => r.id === id) : null;
   $('edit-heading').textContent = r ? 'レシピを編集' : 'レシピを追加';
   $('f-title').value = r?.title || '';
-  $('f-servings').value = r?.servings || '';
+  renderServingsOptions(r?.servings || '');
   $('f-ingredients').value = r?.ingredients || '';
   $('f-steps').value = r?.steps || '';
   $('f-memo').value = r?.memo || '';
