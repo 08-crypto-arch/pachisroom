@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-532MPGJ3');</script>
+<!-- End Google Tag Manager -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f0e5">
+<title>レシピメモ｜フォルダ分けできる、自分だけのレシピ帳</title>
+<meta name="description" content="お気に入りのレシピを、フォルダ分けして残せる無料のメモアプリ。登録不要・スマホOK。ホーム画面に追加してアプリのように使えて、CSVでバックアップもできます。">
+
+<!-- OGP（URLを共有したときに表示されるカード） -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="レシピメモ｜フォルダ分けできる、自分だけのレシピ帳">
+<meta property="og:description" content="お気に入りのレシピを、フォルダ分けして残せる無料のメモアプリ。登録不要・スマホOK。ホーム画面に追加してアプリのように使えて、CSVでバックアップもできます。">
+<meta property="og:url" content="https://pachisroom.com/tools/recipe/">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://pachisroom.com/tools/recipe/">
+<!-- ホーム画面に追加した時にアプリのように開くための設定 -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="レシピメモ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* 色 */
+    --bg: #f7f0e5;
+    --bg-dot: rgba(160, 120, 80, 0.10);
+    --surface: #fffcf6;
+    --paper: #fffaf0;
+    --ink: #3d3026;
+    --ink-soft: #85735f;
+    --line: #eadfce;
+    --line-strong: #dccbb2;
+    --accent: #d9603b;
+    --accent-deep: #b84a29;
+    --accent-ink: #ffffff;
+    --accent-soft: #fbe6dc;
+    --memo-bg: #fff4c7;
+    --memo-line: rgba(200, 160, 60, 0.25);
+    --danger: #c0392b;
+    /* 形 */
+    --radius: 18px;
+    --radius-sm: 12px;
+    --shadow: 0 1px 2px rgba(61, 48, 38, 0.06), 0 6px 18px rgba(61, 48, 38, 0.07);
+    --shadow-lift: 0 2px 4px rgba(61, 48, 38, 0.08), 0 12px 28px rgba(61, 48, 38, 0.12);
+    /* 文字 */
+    --font: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+    /* 動き */
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background-color: var(--bg);
+    /* 方眼ノートのような点々の背景 */
+    background-image: radial-gradient(var(--bg-dot) 1.2px, transparent 1.2px);
+    background-size: 20px 20px;
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ===== ヘッダー ===== */
+  .app-header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(247, 240, 229, 0.88);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    padding: calc(14px + env(safe-area-inset-top)) 16px 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  .header-row { display: flex; align-items: center; gap: 10px; max-width: 960px; margin: 0 auto; }
+  .app-title {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 1.35rem; font-weight: 700; margin: 0; flex: 1; letter-spacing: 0.06em;
+  }
+  .logo {
+    width: 38px; height: 38px; border-radius: 12px; flex: 0 0 auto;
+    display: grid; place-items: center; font-size: 1.2rem;
+    background: var(--accent); box-shadow: 0 3px 0 var(--accent-deep);
+    transform: rotate(-6deg);
+  }
+  .icon-btn {
+    border: 1px solid var(--line-strong); background: var(--surface);
+    border-radius: 999px; padding: 7px 14px; font-size: 0.88rem; font-weight: 500;
+    min-height: 40px; white-space: nowrap;
+    transition: background 0.15s, transform 0.15s var(--ease);
+  }
+  .icon-btn:hover { background: #fff; }
+  .icon-btn:active { transform: scale(0.96); }
+
+  .search-wrap { position: relative; max-width: 960px; margin: 12px auto 0; }
+  .search-wrap::before {
+    content: "🔍"; position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 0.9rem; opacity: 0.55; pointer-events: none;
+  }
+  .search {
+    width: 100%; padding: 11px 16px 11px 40px; border-radius: 999px;
+    border: 1px solid var(--line-strong); background: var(--surface);
+    font-size: 16px; /* iOSでの自動ズームを防ぐため16px以上 */
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .search::placeholder { color: #b3a28d; }
+  .search:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+
+  .chips {
+    display: flex; gap: 8px; overflow-x: auto; padding: 12px 2px 8px;
+    max-width: 960px; margin: 0 auto; scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--line-strong); background: var(--surface);
+    border-radius: 999px; padding: 5px 14px; font-size: 0.88rem; font-weight: 500; min-height: 36px;
+    transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.15s var(--ease);
+  }
+  .chip:active { transform: scale(0.95); }
+  .chip .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--tag-ink, var(--ink-soft)); }
+  .chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .chip.active .dot { box-shadow: 0 0 0 2px #fff; }
+  .chip .count {
+    font-size: 0.72rem; min-width: 1.6em; padding: 0 6px; border-radius: 999px;
+    background: rgba(61, 48, 38, 0.08); text-align: center;
+  }
+  .chip.active .count { background: rgba(255, 255, 255, 0.2); }
+
+  /* ===== 一覧 ===== */
+  main { max-width: 960px; margin: 0 auto; padding: 18px 16px 130px; }
+  .list-info { color: var(--ink-soft); font-size: 0.82rem; margin: 0 0 12px 4px; letter-spacing: 0.04em; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 900px) { .grid { grid-template-columns: 1fr 1fr 1fr; } }
+
+  .card {
+    position: relative; display: flex; gap: 14px; align-items: flex-start;
+    width: 100%; text-align: left;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px 16px 14px 20px; box-shadow: var(--shadow); overflow: hidden;
+    transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    animation: rise 0.45s var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 40ms);
+  }
+  /* ノートの見出しのような左端の色帯（1つめのフォルダの色） */
+  .card::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+    background: var(--tag-ink, var(--line-strong));
+  }
+  @media (hover: hover) {
+    .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+  }
+  .card:active { transform: scale(0.985); }
+  .card-text { flex: 1; min-width: 0; }
+  /* 一覧カードのサムネイル（左側に小さく、16:9） */
+  .card-thumb {
+    flex: 0 0 112px; width: 112px; aspect-ratio: 16 / 9;
+    object-fit: cover; border-radius: 10px; background: var(--line);
+  }
+  .card h3 { margin: 0 0 4px; font-size: 1.12rem; font-weight: 700; line-height: 1.45; letter-spacing: 0.02em; }
+  .card .preview {
+    color: var(--ink-soft); font-size: 0.84rem; margin: 0 0 6px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .card-site {
+    margin: 0 0 8px; font-size: 0.74rem; color: var(--ink-soft);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    background: var(--tag-bg, var(--accent-soft)); color: var(--tag-ink, var(--accent));
+    border-radius: 999px; padding: 1px 10px; font-size: 0.72rem; font-weight: 700;
+  }
+
+  .empty {
+    grid-column: 1 / -1; text-align: center; color: var(--ink-soft);
+    padding: 56px 16px; animation: rise 0.5s var(--ease) both;
+  }
+  .empty .big {
+    display: grid; place-items: center; margin: 0 auto 14px;
+    width: 84px; height: 84px; border-radius: 50%; font-size: 2.4rem;
+    background: var(--surface); border: 2px dashed var(--line-strong);
+  }
+  .empty strong { display: block; color: var(--ink); font-size: 1.05rem; margin-bottom: 4px; }
+
+  /* 補助的な機能（CSV書き出し）は一覧の下に控えめに置く */
+  .sub-actions { text-align: center; margin-top: 36px; }
+  .text-link {
+    background: none; border: none; padding: 8px 12px;
+    color: var(--ink-soft); font-size: 0.78rem; text-decoration: underline; text-underline-offset: 3px;
+  }
+
+  .fab {
+    position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 5;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--accent); color: var(--accent-ink); border: none;
+    border-radius: 999px; padding: 14px 22px 14px 18px; font-size: 1rem; font-weight: 700; letter-spacing: 0.04em;
+    box-shadow: 0 4px 0 var(--accent-deep), 0 10px 24px rgba(217, 96, 59, 0.35);
+    transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease);
+  }
+  .fab .plus { font-size: 1.3rem; line-height: 1; }
+  .fab:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--accent-deep), 0 4px 12px rgba(217, 96, 59, 0.3); }
+
+  /* ===== ダイアログ（スマホでは全画面、PCでは中央） ===== */
+  dialog {
+    border: none; padding: 0; background: var(--paper); color: var(--ink);
+    width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0;
+  }
+  dialog[open] { animation: sheet-in 0.32s var(--ease); }
+  dialog::backdrop { background: rgba(40, 30, 20, 0.45); backdrop-filter: blur(2px); }
+  dialog[open]::backdrop { animation: fade-in 0.25s ease; }
+  @media (min-width: 640px) {
+    dialog { width: 600px; height: auto; max-height: 88vh; margin: auto; border-radius: 22px; box-shadow: var(--shadow-lift); }
+  }
+  .dlg-inner { display: flex; flex-direction: column; height: 100%; max-height: inherit; }
+  .dlg-head {
+    display: flex; align-items: center; gap: 8px;
+    padding: calc(12px + env(safe-area-inset-top)) 16px 12px 20px;
+    border-bottom: 1px dashed var(--line-strong);
+  }
+  @media (min-width: 640px) { .dlg-head { padding-top: 14px; } }
+  .dlg-head h2 { margin: 0; font-size: 1.15rem; font-weight: 700; flex: 1; letter-spacing: 0.03em; line-height: 1.4; }
+  .dlg-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+  .dlg-foot {
+    display: flex; gap: 8px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line); background: var(--surface);
+  }
+  .dlg-foot .spacer { flex: 1; }
+
+  .btn {
+    border: 1px solid var(--line-strong); background: var(--surface); border-radius: var(--radius-sm);
+    padding: 10px 18px; min-height: 46px; font-weight: 500;
+    transition: transform 0.15s var(--ease), background 0.15s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary {
+    background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700;
+    box-shadow: 0 3px 0 var(--accent-deep);
+  }
+  .btn.primary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--accent-deep); }
+  .btn.danger { color: var(--danger); border-color: #efc6c0; background: transparent; }
+
+  /* ===== フォーム ===== */
+  .field { margin-bottom: 20px; }
+  .field label, .field .label { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; }
+  .field input[type="text"], .field textarea {
+    width: 100%; padding: 11px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+    background: #fff; font-size: 16px; line-height: 1.7;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .field input[type="text"]:focus, .field textarea:focus {
+    outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+  .field ::placeholder { color: #c1b19c; }
+  .field textarea { min-height: 120px; resize: vertical; }
+  .hint { color: var(--ink-soft); font-size: 0.78rem; font-weight: normal; }
+  .check-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .check-chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .check-chip span {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--line-strong); border-radius: 999px;
+    padding: 6px 14px; font-size: 0.88rem; background: #fff; cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .check-chip span::before {
+    content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--tag-ink);
+  }
+  .check-chip input:checked + span {
+    background: var(--tag-bg); border-color: var(--tag-ink); color: var(--tag-ink); font-weight: 700;
+  }
+  .check-chip input:checked + span::before { content: "✓"; width: auto; height: auto; background: none; font-size: 0.8rem; }
+  .check-chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ===== 詳細表示 ===== */
+  .detail-meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+    color: var(--ink-soft); font-size: 0.82rem; margin-bottom: 20px;
+  }
+  .servings-badge {
+    background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink);
+    border-radius: 999px; padding: 1px 12px; font-weight: 700;
+  }
+  .detail-section { margin-bottom: 26px; animation: rise 0.4s var(--ease) both; }
+  .detail-section:nth-child(2) { animation-delay: 40ms; }
+  .detail-section:nth-child(3) { animation-delay: 80ms; }
+  .detail-section:nth-child(4) { animation-delay: 120ms; }
+  .detail-section:nth-child(5) { animation-delay: 160ms; }
+  .detail-section h3 {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 1rem; font-weight: 700; margin: 0 0 10px; letter-spacing: 0.06em;
+  }
+  /* 見出しのあとに点線を伸ばす */
+  .detail-section h3::after { content: ""; flex: 1; border-bottom: 2px dotted var(--line-strong); }
+  .detail-section p { margin: 0; white-space: pre-wrap; word-break: break-word; }
+
+  /* 材料：名前と分量を点線でつなぐ */
+  .ingredients { list-style: none; margin: 0; padding: 0; }
+  .ingredients li {
+    display: flex; align-items: baseline; gap: 8px;
+    padding: 7px 2px; border-bottom: 1px solid var(--line);
+  }
+  .ingredients li:last-child { border-bottom: none; }
+  .ingredients .name { overflow-wrap: anywhere; }
+  .ingredients .leader { flex: 1; min-width: 12px; border-bottom: 1.5px dotted var(--line-strong); transform: translateY(-4px); }
+  .ingredients .amount { color: var(--ink-soft); white-space: nowrap; font-weight: 500; }
+
+  /* 作り方：番号付きの手順 */
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+  .steps li {
+    position: relative; counter-increment: step;
+    padding: 2px 0 14px 44px; min-height: 32px; overflow-wrap: anywhere;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute; left: 0; top: 0;
+    width: 30px; height: 30px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--accent); color: #fff; font-weight: 700; font-size: 0.9rem;
+  }
+  /* 番号どうしを縦線でつなぐ */
+  .steps li:not(:last-child)::after {
+    content: ""; position: absolute; left: 14px; top: 34px; bottom: 4px;
+    border-left: 2px dotted var(--line-strong);
+  }
+
+  /* メモ：ふせん風 */
+  .memo-note {
+    position: relative; margin: 0; padding: 14px 16px;
+    background-color: var(--memo-bg);
+    background-image: repeating-linear-gradient(transparent, transparent 26px, var(--memo-line) 26px, var(--memo-line) 27px);
+    background-position: 0 12px;
+    border-radius: 4px 4px 14px 4px;
+    box-shadow: 0 2px 6px rgba(120, 90, 20, 0.12);
+    white-space: pre-wrap; word-break: break-word; line-height: 27px;
+    transform: rotate(-0.6deg);
+  }
+
+  /* 詳細画面のリンクカード */
+  .link-card {
+    display: block; text-decoration: none; color: inherit;
+    border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 12px 16px; background: #fff;
+    transition: background 0.15s, transform 0.15s var(--ease);
+  }
+  .link-card:active { background: var(--accent-soft); transform: scale(0.99); }
+  .link-site { display: block; font-size: 0.78rem; font-weight: 700; color: var(--accent); }
+  .link-title { display: block; font-weight: 700; margin-top: 2px; overflow-wrap: anywhere; line-height: 1.5; }
+  .link-url {
+    display: block; font-size: 0.74rem; color: var(--ink-soft); margin-top: 4px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  /* 詳細画面のサムネイル（横幅いっぱい、16:9） */
+  .detail-thumb-link { position: relative; display: block; margin-bottom: 10px; }
+  .detail-thumb {
+    display: block; width: 100%; aspect-ratio: 16 / 9;
+    object-fit: cover; border-radius: var(--radius-sm); background: var(--line);
+  }
+  .play-mark {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 60px; height: 42px; border-radius: 14px; background: rgba(0, 0, 0, 0.65);
+    color: #fff; display: grid; place-items: center; font-size: 1.1rem;
+  }
+  /* 画像が読み込めず消えた時は再生マークも隠す */
+  .detail-thumb-link:not(:has(img)) { display: none; }
+
+  /* ===== フォルダ管理 ===== */
+  .folder-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .folder-row .swatch { width: 14px; height: 14px; border-radius: 50%; flex: 0 0 auto; background: var(--tag-ink); }
+  .folder-row input {
+    flex: 1; min-width: 0; padding: 9px 14px; border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm); font-size: 16px; background: #fff;
+  }
+  .folder-row input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .folder-row .btn { min-height: 42px; padding: 6px 14px; }
+  #folder-add-form { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px dashed var(--line-strong); }
+
+  /* ===== CSV書き出し ===== */
+  .radio-list label { display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .radio-list input { width: 20px; height: 20px; accent-color: var(--accent); }
+
+  /* ===== バックアップ ===== */
+  .backup-block { padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px dashed var(--line-strong); }
+  .backup-block:last-child { border-bottom: none; margin-bottom: 0; }
+  .backup-block h3 { font-size: 1rem; margin: 0 0 6px; }
+  .backup-block .hint { margin: 0 0 8px; line-height: 1.7; }
+  .backup-block .hint strong { color: var(--ink); }
+  .last-backup { margin-top: 10px !important; }
+  .btn.block { display: block; width: 100%; margin-top: 12px; }
+
+  /* ===== 使い方 ===== */
+  .help-btn { width: 40px; padding: 0; font-weight: 700; font-size: 1rem; }
+  .help section { margin-bottom: 28px; }
+  .help h3 {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 1rem; font-weight: 700; margin: 0 0 8px; letter-spacing: 0.04em;
+  }
+  .help h3::after { content: ""; flex: 1; border-bottom: 2px dotted var(--line-strong); }
+  .help h4 { font-size: 0.9rem; margin: 12px 0 4px; color: var(--accent-deep); }
+  .help h4:first-child { margin-top: 0; }
+  .help p { margin: 0 0 8px; }
+  .help ol, .help ul { margin: 0 0 8px; padding-left: 1.4em; }
+  .help li { margin-bottom: 4px; }
+  .help b { color: var(--accent-deep); }
+  .help a { color: var(--accent-deep); text-underline-offset: 3px; }
+  .help .hint { display: block; line-height: 1.7; }
+  .tip {
+    background: var(--memo-bg); border-radius: 4px 4px 14px 4px; padding: 12px 14px; margin-top: 10px;
+    box-shadow: 0 2px 6px rgba(120, 90, 20, 0.10); font-size: 0.92rem;
+  }
+  .tip p:last-child { margin-bottom: 0; }
+  .howto {
+    background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+    padding: 12px 14px; margin: 8px 0; font-size: 0.92rem;
+  }
+  .howto ol { margin-bottom: 0; }
+  .warn-list { font-size: 0.92rem; }
+  .warn-list li::marker { content: "⚠ "; }
+  .help-note { text-align: center; padding-top: 16px; border-top: 1px dashed var(--line-strong); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 10px); background: var(--ink); color: #fff;
+    padding: 10px 20px; border-radius: 999px; font-size: 0.9rem; font-weight: 500;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    opacity: 0; transition: opacity 0.2s, transform 0.25s var(--ease); pointer-events: none; z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ===== アニメーション ===== */
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes sheet-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  /* 動きを減らす設定の端末ではアニメーションを止める */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-532MPGJ3"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<header class="app-header">
+  <div class="header-row">
+    <h1 class="app-title"><span class="logo" aria-hidden="true">🍳</span>レシピメモ</h1>
+    <button class="icon-btn" id="btn-folders">📁 フォルダ</button>
+    <button class="icon-btn help-btn" id="btn-help" aria-label="使い方">？</button>
+  </div>
+  <div class="search-wrap">
+    <input class="search" id="search" type="search" placeholder="料理名・材料でさがす">
+  </div>
+  <nav class="chips" id="chips" aria-label="フォルダで絞り込み"></nav>
+</header>
+
+<main>
+  <p class="list-info" id="list-info"></p>
+  <div class="grid" id="grid"></div>
+  <div class="sub-actions">
+    <button class="text-link" id="btn-export">バックアップ（CSVの書き出し・復元）</button>
+  </div>
+</main>
+
+<button class="fab" id="btn-add"><span class="plus" aria-hidden="true">＋</span>レシピを追加</button>
+
+<!-- 詳細ダイアログ -->
+<dialog id="dlg-detail">
+  <div class="dlg-inner">
+    <div class="dlg-head">
+      <h2 id="detail-title"></h2>
+      <button class="icon-btn" data-close>閉じる</button>
+    </div>
+    <div class="dlg-body" id="detail-body"></div>
+    <div class="dlg-foot">
+      <button class="btn danger" id="detail-delete">削除</button>
+      <span class="spacer"></span>
+      <button class="btn primary" id="detail-edit">編集する</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- 登録・編集ダイアログ -->
+<dialog id="dlg-edit">
+  <form class="dlg-inner" id="edit-form">
+    <div class="dlg-head">
+      <h2 id="edit-heading">レシピを追加</h2>
+      <button type="button" class="icon-btn" data-close>キャンセル</button>
+    </div>
+    <div class="dlg-body">
+      <div class="field">
+        <label for="f-title">料理名 <span class="hint">（必須）</span></label>
+        <input type="text" id="f-title" required maxlength="100" placeholder="例：肉じゃが">
+      </div>
+      <div class="field">
+        <label for="f-servings">何人分</label>
+        <input type="text" id="f-servings" maxlength="20" placeholder="例：2人分">
+      </div>
+      <div class="field">
+        <span class="label">フォルダ <span class="hint">（いくつでも選べます）</span></span>
+        <div class="check-list" id="f-folders"></div>
+      </div>
+      <div class="field">
+        <label for="f-ingredients">材料 <span class="hint">1行に1つずつ</span></label>
+        <textarea id="f-ingredients" placeholder="じゃがいも 3個&#10;牛肉 200g&#10;玉ねぎ 1個"></textarea>
+      </div>
+      <div class="field">
+        <label for="f-steps">作り方</label>
+        <textarea id="f-steps" placeholder="1. じゃがいもを切る&#10;2. ..."></textarea>
+      </div>
+      <div class="field">
+        <label for="f-memo">メモ</label>
+        <textarea id="f-memo" placeholder="次は砂糖を少し減らす、など"></textarea>
+      </div>
+      <div class="field">
+        <label for="f-url">参考リンク <span class="hint">レシピサイトや動画のURL</span></label>
+        <input type="text" id="f-url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="2000" placeholder="https://...">
+      </div>
+      <div class="field">
+        <label for="f-url-title">リンクのタイトル <span class="hint">（任意）入れておくと後で見分けやすくなります</span></label>
+        <input type="text" id="f-url-title" maxlength="200" placeholder="例：基本の肉じゃが（ほくほく）">
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <span class="spacer"></span>
+      <button type="submit" class="btn primary">保存する</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- フォルダ管理ダイアログ -->
+<dialog id="dlg-folders">
+  <div class="dlg-inner">
+    <div class="dlg-head">
+      <h2>フォルダの管理</h2>
+      <button class="icon-btn" data-close>閉じる</button>
+    </div>
+    <div class="dlg-body">
+      <form class="folder-row" id="folder-add-form">
+        <input type="text" id="folder-new-name" maxlength="30" placeholder="新しいフォルダ名">
+        <button type="submit" class="btn primary">追加</button>
+      </form>
+      <p class="hint">名前を書きかえると自動で保存されます。フォルダを削除してもレシピは消えません。</p>
+      <div id="folder-list"></div>
+    </div>
+  </div>
+</dialog>
+
+<!-- バックアップ（CSV書き出し・復元）ダイアログ -->
+<dialog id="dlg-export">
+  <div class="dlg-inner">
+    <div class="dlg-head">
+      <h2>バックアップ</h2>
+      <button class="icon-btn" data-close>閉じる</button>
+    </div>
+    <div class="dlg-body">
+      <section class="backup-block">
+        <h3>⬇ CSVで書き出す</h3>
+        <p class="hint">どのレシピを書き出しますか？（Excel やスプレッドシートでも開けます）</p>
+        <div class="radio-list" id="export-options"></div>
+        <p class="hint last-backup" id="last-backup"></p>
+        <button class="btn primary block" id="export-run">書き出す</button>
+      </section>
+      <section class="backup-block">
+        <h3>⬆ CSVから復元する</h3>
+        <p class="hint">このアプリで書き出したCSVを読み込んで、レシピを戻します。今あるレシピは消えず、<strong>同じレシピは二重に登録されません</strong>。</p>
+        <input type="file" id="import-file" accept=".csv,text/csv" hidden>
+        <button class="btn block" id="import-run">CSVファイルを選ぶ</button>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<!-- 使い方ダイアログ -->
+<dialog id="dlg-help">
+  <div class="dlg-inner">
+    <div class="dlg-head">
+      <h2>使い方</h2>
+      <button class="icon-btn" data-close>閉じる</button>
+    </div>
+    <div class="dlg-body help">
+      <section>
+        <h3>🍳 レシピを登録する</h3>
+        <ol>
+          <li>右下の「＋ レシピを追加」を押します</li>
+          <li>料理名を入れて「保存する」を押せば完了。ほかの項目はあとからでも大丈夫です</li>
+        </ol>
+        <div class="tip">
+          <p><b>材料</b>は「じゃがいも 3個」のように、名前と分量のあいだに<b>空白</b>を入れると、きれいに並んで表示されます。</p>
+          <p><b>作り方</b>は1行に1手順ずつ書くと、①②③と番号が付きます。</p>
+          <p><b>参考リンク</b>にレシピサイトのURLを入れると、サイト名が表示されます。YouTube なら動画の画像も出ます。</p>
+        </div>
+      </section>
+
+      <section>
+        <h3>📁 フォルダで分ける</h3>
+        <ul>
+          <li>レシピの入力画面で、入れたいフォルダを選びます（いくつでも選べます）</li>
+          <li>上の「📁 フォルダ」から、フォルダの追加・名前の変更・削除ができます</li>
+          <li>画面上部のフォルダ名を押すと、そのフォルダのレシピだけが表示されます</li>
+        </ul>
+      </section>
+
+      <section>
+        <h3>🔍 さがす</h3>
+        <p>上の検索欄に言葉を入れると、料理名・材料・メモ・リンクのタイトルから探します。「冷蔵庫にある材料」で探すのも便利です。</p>
+      </section>
+
+      <section>
+        <h3>📱 スマホのホーム画面に追加する</h3>
+        <p>アプリのようにアイコンから開けるようになります。<b>データが消えにくくなる</b>ので、おすすめです。</p>
+        <div class="howto">
+          <h4>iPhone（Safari）</h4>
+          <ol>
+            <li>画面下の共有ボタン（□に↑のマーク）を押す</li>
+            <li>「ホーム画面に追加」を選ぶ</li>
+            <li>右上の「追加」を押す</li>
+          </ol>
+          <h4>Android（Chrome）</h4>
+          <ol>
+            <li>右上の「︙」メニューを押す</li>
+            <li>「ホーム画面に追加」または「アプリをインストール」を選ぶ</li>
+          </ol>
+        </div>
+        <p class="hint">※ iPhone では、Safari で開いた時とホーム画面から開いた時で、データが別々になります。ホーム画面に追加したら、そちらだけを使いましょう。</p>
+      </section>
+
+      <section>
+        <h3>💾 データの保存について</h3>
+        <p>レシピは<b>このスマホ（パソコン）のブラウザの中</b>に保存されます。閉じたり再起動したりしても残りますが、ネット上には保存されないので、次の時は消えてしまいます。</p>
+        <ul class="warn-list">
+          <li>ブラウザの「履歴・サイトデータの消去」をした時</li>
+          <li>ホーム画面のアイコンを削除した時</li>
+          <li>機種変更した時・スマホを失くした時</li>
+          <li>プライベートブラウズ（シークレットモード）で使った時</li>
+        </ul>
+        <div class="tip">
+          <p><b>月に1回くらい、バックアップしておくと安心です。</b>一覧のいちばん下の「バックアップ」から CSV ファイルを書き出し、Google ドライブや iCloud、LINE の「Keep メモ」などに保存しておきましょう。</p>
+          <p>消えてしまった時や機種変更の時は、同じ画面の「CSVから復元する」でそのファイルを読み込めば元に戻せます。</p>
+        </div>
+      </section>
+
+      <section>
+        <h3>🔒 プライバシーについて</h3>
+        <p>登録したレシピは、お使いのブラウザの中だけに保存され、当サイトや Google アナリティクスに送られることはありません。</p>
+        <p>参考リンクに YouTube のURLを入れた場合は、サムネイル画像を表示するために YouTube から画像を読み込みます。</p>
+        <p>サイトの利用状況を知るために Google アナリティクスを使っています（<a href="../../privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>）。</p>
+      </section>
+
+      <p class="hint help-note">※ このアプリは、実際の各種機種、ブラウザでの動作確認がまだできておりません。<br>端末によっては、表示や動作が正しくない場合がございます。<br>ご不便をおかけしましたら、申し訳ございません。</p>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// ===== 定数 =====
+const STORAGE_KEY = 'recipe-memo-data-v1';
+const FILTER_ALL = '__all__';           // 「すべて」を表す絞り込み値
+const FILTER_NONE = '__none__';         // 「フォルダなし」を表す絞り込み値
+const TOAST_DURATION_MS = 2000;         // トースト表示時間
+const PREVIEW_MAX_LENGTH = 60;          // カードに出す材料プレビューの最大文字数
+const CSV_BOM = '﻿';               // Excel で文字化けさせないための BOM
+const DEFAULT_FOLDER_NAMES = ['おいしい', '家族ウケがいい', '時短'];
+const YOUTUBE_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;  // YouTube の動画IDは英数字など11文字
+const YOUTUBE_PLACEHOLDER_WIDTH = 120;  // 存在しない動画の時に返ってくる「画像なし」アイコンの横幅(px)
+
+// フォルダの色（背景色・文字色の組）。フォルダIDから自動で割り当てる
+const FOLDER_COLORS = [
+  { bg: '#fde3d8', ink: '#c2502c' },  // テラコッタ
+  { bg: '#fdf0c4', ink: '#a07400' },  // からし
+  { bg: '#ddf0dc', ink: '#3f8541' },  // わかば
+  { bg: '#dcecf7', ink: '#3a74a8' },  // そら
+  { bg: '#ece2f5', ink: '#7c55a6' },  // ふじ
+  { bg: '#fbe0ea', ink: '#b8476f' },  // さくら
+  { bg: '#e6e0d6', ink: '#6f5d48' },  // ほうじ茶
+];
+// CSVの列（データの項目名, CSVの見出し）。書き出しと復元の両方でこの並びを使う
+const CSV_COLUMNS = [
+  ['title', '料理名'],
+  ['servings', '何人分'],
+  ['folders', 'フォルダ'],
+  ['ingredients', '材料'],
+  ['steps', '作り方'],
+  ['memo', 'メモ'],
+  ['url', '参考リンク'],
+  ['urlTitle', 'リンクのタイトル'],
+  ['createdAt', '登録日'],
+  ['updatedAt', '更新日'],
+];
+const FOLDER_SEPARATOR = ' / ';  // CSVで複数のフォルダをつなぐ区切り
+const MAX_STAGGER_ITEMS = 10;  // 一覧カードを順番にふわっと出す時、遅らせるのは最初の何枚までか
+const STEP_NUMBER_PATTERN = /^\s*(?:\d+[.)．）、]|[①-⑳]|[・\-*])\s*/;  // 作り方の行頭の「1.」「①」「・」など
+const AMOUNT_SPLIT_PATTERN = /^(.+?)[\s　]+([^\s　]+)$/;  // 「じゃがいも 3個」→ 名前と分量
+
+// ドメイン → 表示するサイト名（サブドメインも含めて後ろ一致で判定）
+const SITE_NAMES = {
+  'cookpad.com': 'クックパッド',
+  'kurashiru.com': 'クラシル',
+  'delishkitchen.tv': 'DELISH KITCHEN',
+  'sirogohan.com': '白ごはん.com',
+  'oceans-nadia.com': 'Nadia',
+  'lettuceclub.net': 'レタスクラブ',
+  'kyounoryouri.jp': 'みんなのきょうの料理',
+  'recipe.rakuten.co.jp': '楽天レシピ',
+  'macaro-ni.jp': 'macaroni',
+  'orangepage.net': 'オレンジページ',
+  'park.ajinomoto.co.jp': '味の素パーク',
+  'kikkoman.co.jp': 'キッコーマン',
+  'erecipe.woman.excite.co.jp': 'E・レシピ',
+  'youtube.com': 'YouTube',
+  'youtu.be': 'YouTube',
+  'instagram.com': 'Instagram',
+  'tiktok.com': 'TikTok',
+  'x.com': 'X',
+  'twitter.com': 'X',
+};
+
+// ===== 状態 =====
+let state = loadState();
+let currentFilter = FILTER_ALL;
+let searchText = '';
+let openRecipeId = null;   // 詳細表示中のレシピ
+let editingId = null;      // 編集中のレシピ（新規なら null）
+
+// ===== 保存・読み込み =====
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.recipes) && Array.isArray(parsed.folders)) return parsed;
+    }
+  } catch (e) {
+    console.warn('データの読み込みに失敗しました', e);
+  }
+  // 初回はおすすめフォルダを用意しておく
+  return {
+    folders: DEFAULT_FOLDER_NAMES.map(name => ({ id: createId(), name })),
+    recipes: []
+  };
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    alert('保存できませんでした。ブラウザの保存容量がいっぱいか、プライベートモードの可能性があります。');
+    return;
+  }
+  requestPersistentStorage();
+}
+
+// ブラウザに「容量が足りなくなっても、このサイトのデータは自動で消さないで」とお願いする。
+// 断られても今まで通り使えるので、結果は気にしない。最初に保存した時に1回だけ行う
+let persistRequested = false;
+function requestPersistentStorage() {
+  if (persistRequested || !navigator.storage?.persist) return;
+  persistRequested = true;
+  navigator.storage.persisted()
+    .then(already => already || navigator.storage.persist())
+    .catch(() => {});
+}
+
+function createId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+// ===== 便利関数 =====
+const $ = (id) => document.getElementById(id);
+
+function escapeHtml(str) {
+  return String(str ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function folderName(id) {
+  const f = state.folders.find(f => f.id === id);
+  return f ? f.name : null;
+}
+
+function formatDate(ms) {
+  const d = new Date(ms);
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())}`;
+}
+
+function showToast(message) {
+  const el = $('toast');
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => el.classList.remove('show'), TOAST_DURATION_MS);
+}
+
+// フォルダIDから色を決める（IDが同じなら名前を変えても色は変わらない）
+function folderColor(id) {
+  let hash = 0;
+  for (const ch of String(id)) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return FOLDER_COLORS[hash % FOLDER_COLORS.length];
+}
+
+// 色をCSS変数として渡すための style 属性
+function folderStyle(id) {
+  const c = folderColor(id);
+  return `style="--tag-bg:${c.bg};--tag-ink:${c.ink}"`;
+}
+
+function tagsHtml(recipe) {
+  return validFolderIds(recipe)
+    .map(id => `<span class="tag" ${folderStyle(id)}>${escapeHtml(folderName(id))}</span>`).join('');
+}
+
+// 存在しないフォルダIDを除いたフォルダ一覧
+function validFolderIds(recipe) {
+  return recipe.folderIds.filter(id => folderName(id) !== null);
+}
+
+// 絞り込み条件に合うレシピか
+function matchesFilter(recipe, filter) {
+  if (filter === FILTER_ALL) return true;
+  if (filter === FILTER_NONE) return validFolderIds(recipe).length === 0;
+  return recipe.folderIds.includes(filter);
+}
+
+function matchesSearch(recipe) {
+  if (!searchText) return true;
+  const q = searchText.toLowerCase();
+  return [recipe.title, recipe.ingredients, recipe.memo, recipe.urlTitle]
+    .some(text => (text || '').toLowerCase().includes(q));
+}
+
+// ===== 一覧の描画 =====
+function render() {
+  renderChips();
+  renderGrid();
+}
+
+function renderChips() {
+  const countOf = (filter) => state.recipes.filter(r => matchesFilter(r, filter)).length;
+  const items = [
+    { value: FILTER_ALL, label: 'すべて' },
+    ...state.folders.map(f => ({ value: f.id, label: f.name, colored: true })),
+  ];
+  // フォルダ未設定のレシピがある時だけ「フォルダなし」を出す
+  if (countOf(FILTER_NONE) > 0) items.push({ value: FILTER_NONE, label: 'フォルダなし' });
+
+  // 選択中のフォルダが削除されていたら「すべて」に戻す
+  if (!items.some(i => i.value === currentFilter)) currentFilter = FILTER_ALL;
+
+  $('chips').innerHTML = items.map(i => `
+    <button class="chip ${i.value === currentFilter ? 'active' : ''}" data-filter="${escapeHtml(i.value)}" ${i.colored ? folderStyle(i.value) : ''}>
+      ${i.colored ? '<span class="dot" aria-hidden="true"></span>' : ''}${escapeHtml(i.label)}<span class="count">${countOf(i.value)}</span>
+    </button>`).join('');
+}
+
+function renderGrid() {
+  const list = state.recipes
+    .filter(r => matchesFilter(r, currentFilter) && matchesSearch(r))
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+
+  $('list-info').textContent = state.recipes.length ? `${list.length}件のレシピ` : '';
+
+  if (state.recipes.length === 0) {
+    $('grid').innerHTML = `<div class="empty"><span class="big">📝</span><strong>まだレシピがありません</strong>右下の「＋ レシピを追加」から<br>お気に入りのレシピを登録してみましょう！</div>`;
+    return;
+  }
+  if (list.length === 0) {
+    $('grid').innerHTML = `<div class="empty"><span class="big">🔍</span><strong>見つかりませんでした</strong>ほかの言葉やフォルダで探してみてください。</div>`;
+    return;
+  }
+
+  $('grid').innerHTML = list.map((r, index) => {
+    const preview = (r.ingredients || '').split('\n').filter(Boolean).join('、').slice(0, PREVIEW_MAX_LENGTH);
+    const tags = tagsHtml(r);
+    const thumb = youtubeThumbnail(r.url);
+    const site = siteName(r.url);
+    // カード左端の色帯は1つめのフォルダの色にする
+    const firstFolder = validFolderIds(r)[0];
+    const color = firstFolder ? folderColor(firstFolder) : null;
+    const style = `--i:${Math.min(index, MAX_STAGGER_ITEMS)}` + (color ? `;--tag-ink:${color.ink}` : '');
+    return `
+      <button class="card" data-id="${r.id}" style="${style}">
+        ${thumb ? thumbnailImg(thumb, 'card-thumb') : ''}
+        <div class="card-text">
+          <h3>${escapeHtml(r.title)}</h3>
+          ${preview ? `<p class="preview">${escapeHtml(preview)}</p>` : ''}
+          ${site ? `<p class="card-site">🔗 ${escapeHtml(site)}</p>` : ''}
+          ${tags ? `<div class="tags">${tags}</div>` : ''}
+        </div>
+      </button>`;
+  }).join('');
+}
+
+// 入力されたURLを、安全に開ける形（http/https のみ）に整える。使えない場合は null
+function toSafeUrl(text) {
+  if (!text) return null;
+  // 「cookpad.com/...」のように https:// が省略されていたら補う
+  const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(text) ? text : 'https://' + text;
+  try {
+    const url = new URL(withScheme);
+    return (url.protocol === 'http:' || url.protocol === 'https:') ? url.href : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+// YouTube のURLから動画IDを取り出す。YouTube 以外なら null
+function youtubeId(text) {
+  const safeUrl = toSafeUrl(text);
+  if (!safeUrl) return null;
+  const url = new URL(safeUrl);
+  const host = url.hostname.replace(/^(www|m|music)\./, '');
+  let id = null;
+  if (host === 'youtu.be') {
+    id = url.pathname.split('/')[1];                       // youtu.be/動画ID
+  } else if (host === 'youtube.com') {
+    id = url.searchParams.get('v')                         // youtube.com/watch?v=動画ID
+      || url.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1];  // ショート動画など
+  }
+  return id && YOUTUBE_ID_PATTERN.test(id) ? id : null;
+}
+
+// YouTube のサムネイル画像のURL（外部サービスを使わず YouTube から直接表示する）
+function youtubeThumbnail(text) {
+  const id = youtubeId(text);
+  return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null;
+}
+
+// サムネイル画像のタグ。読み込めなかった時や、YouTube の「画像なし」アイコンが返ってきた時は画像ごと隠す
+function thumbnailImg(src, className) {
+  return `<img class="${className}" src="${escapeHtml(src)}" alt="" loading="lazy" referrerpolicy="no-referrer"
+    onerror="this.remove()" onload="if (this.naturalWidth <= ${YOUTUBE_PLACEHOLDER_WIDTH}) this.remove()">`;
+}
+
+// URLからサイト名を判定する。一覧にないサイトはドメイン名（www. は省く）を返す
+function siteName(text) {
+  const safeUrl = toSafeUrl(text);
+  if (!safeUrl) return null;
+  const host = new URL(safeUrl).hostname.replace(/^www\./, '');
+  const domain = Object.keys(SITE_NAMES).find(d => host === d || host.endsWith('.' + d));
+  return domain ? SITE_NAMES[domain] : host;
+}
+
+function linkSection(text, title) {
+  if (!text) return '';
+  const safeUrl = toSafeUrl(text);
+  // 開けないURLは文字としてだけ表示する
+  if (!safeUrl) {
+    return `<div class="detail-section"><h3>🔗 参考リンク</h3><p>${escapeHtml(title ? title + '\n' : '')}${escapeHtml(text)}</p></div>`;
+  }
+  const thumb = youtubeThumbnail(text);
+  const thumbLink = thumb
+    ? `<a class="detail-thumb-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" aria-label="動画を開く">${thumbnailImg(thumb, 'detail-thumb')}<span class="play-mark" aria-hidden="true">▶</span></a>`
+    : '';
+  // リンクカード：サイト名＋タイトル（未入力ならURL）
+  const linkCard = `
+    <a class="link-card" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">
+      <span class="link-site">🔗 ${escapeHtml(siteName(text))}</span>
+      ${title ? `<span class="link-title">${escapeHtml(title)}</span>` : ''}
+      <span class="link-url">${escapeHtml(text)}</span>
+    </a>`;
+  return `<div class="detail-section"><h3>🔗 参考リンク</h3>${thumbLink}${linkCard}</div>`;
+}
+
+// 文章を行ごとに分け、空行を除く
+function toLines(text) {
+  return (text || '').split('\n').map(line => line.trim()).filter(Boolean);
+}
+
+// 材料：「じゃがいも 3個」のように空白で区切られていれば、名前と分量を点線でつないで表示
+function ingredientsHtml(text) {
+  const lines = toLines(text);
+  if (!lines.length) return '';
+  return `<ul class="ingredients">${lines.map(line => {
+    const match = line.match(AMOUNT_SPLIT_PATTERN);
+    return match
+      ? `<li><span class="name">${escapeHtml(match[1])}</span><span class="leader"></span><span class="amount">${escapeHtml(match[2])}</span></li>`
+      : `<li><span class="name">${escapeHtml(line)}</span></li>`;
+  }).join('')}</ul>`;
+}
+
+// 作り方：1行を1手順として番号を振る（入力済みの「1.」「①」などは二重にならないよう外す）
+function stepsHtml(text) {
+  const lines = toLines(text).map(line => line.replace(STEP_NUMBER_PATTERN, '')).filter(Boolean);
+  if (!lines.length) return '';
+  return `<ol class="steps">${lines.map(line => `<li>${escapeHtml(line)}</li>`).join('')}</ol>`;
+}
+
+// ===== 詳細 =====
+function openDetail(id) {
+  const r = state.recipes.find(r => r.id === id);
+  if (!r) return;
+  openRecipeId = id;
+  $('detail-title').textContent = r.title;
+
+  const tags = tagsHtml(r);
+  const section = (title, inner) => inner
+    ? `<div class="detail-section"><h3>${title}</h3>${inner}</div>` : '';
+
+  $('detail-body').innerHTML = `
+    <div class="detail-meta">
+      ${r.servings ? `<span class="servings-badge">🍽 ${escapeHtml(r.servings)}</span>` : ''}
+      ${tags ? `<span class="tags">${tags}</span>` : ''}
+      <span>更新日 ${formatDate(r.updatedAt)}</span>
+    </div>
+    ${section('🥕 材料', ingredientsHtml(r.ingredients))}
+    ${section('🍳 作り方', stepsHtml(r.steps))}
+    ${section('📝 メモ', r.memo ? `<p class="memo-note">${escapeHtml(r.memo)}</p>` : '')}
+    ${linkSection(r.url, r.urlTitle)}
+    ${!r.ingredients && !r.steps && !r.memo && !r.url ? '<p class="hint">まだ詳しい内容がありません。「編集する」から追加できます。</p>' : ''}
+  `;
+  $('dlg-detail').showModal();
+}
+
+$('detail-edit').addEventListener('click', () => {
+  $('dlg-detail').close();
+  openEdit(openRecipeId);
+});
+
+$('detail-delete').addEventListener('click', () => {
+  const r = state.recipes.find(r => r.id === openRecipeId);
+  if (!r || !confirm(`「${r.title}」を削除しますか？\nこの操作は元に戻せません。`)) return;
+  state.recipes = state.recipes.filter(x => x.id !== openRecipeId);
+  saveState();
+  $('dlg-detail').close();
+  render();
+  showToast('削除しました');
+});
+
+// ===== 登録・編集 =====
+function openEdit(id) {
+  editingId = id;
+  const r = id ? state.recipes.find(r => r.id === id) : null;
+  $('edit-heading').textContent = r ? 'レシピを編集' : 'レシピを追加';
+  $('f-title').value = r?.title || '';
+  $('f-servings').value = r?.servings || '';
+  $('f-ingredients').value = r?.ingredients || '';
+  $('f-steps').value = r?.steps || '';
+  $('f-memo').value = r?.memo || '';
+  $('f-url').value = r?.url || '';
+  $('f-url-title').value = r?.urlTitle || '';
+
+  // 新規登録時、フォルダで絞り込み中ならそのフォルダに最初からチェックを入れる
+  const checked = r ? r.folderIds
+    : (currentFilter !== FILTER_ALL && currentFilter !== FILTER_NONE ? [currentFilter] : []);
+
+  $('f-folders').innerHTML = state.folders.length
+    ? state.folders.map(f => `
+        <label class="check-chip" ${folderStyle(f.id)}>
+          <input type="checkbox" value="${f.id}" ${checked.includes(f.id) ? 'checked' : ''}>
+          <span>${escapeHtml(f.name)}</span>
+        </label>`).join('')
+    : '<p class="hint">フォルダがありません。「📁 フォルダ」から作成できます。</p>';
+
+  $('dlg-edit').showModal();
+  $('dlg-edit').querySelector('.dlg-body').scrollTop = 0;
+}
+
+$('edit-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const title = $('f-title').value.trim();
+  if (!title) { $('f-title').focus(); return; }
+
+  const data = {
+    title,
+    servings: $('f-servings').value.trim(),
+    ingredients: $('f-ingredients').value.trim(),
+    steps: $('f-steps').value.trim(),
+    memo: $('f-memo').value.trim(),
+    url: $('f-url').value.trim(),
+    urlTitle: $('f-url-title').value.trim(),
+    folderIds: [...$('f-folders').querySelectorAll('input:checked')].map(i => i.value),
+    updatedAt: Date.now(),
+  };
+
+  if (editingId) {
+    const r = state.recipes.find(r => r.id === editingId);
+    Object.assign(r, data);
+  } else {
+    state.recipes.push({ id: createId(), createdAt: data.updatedAt, ...data });
+  }
+  saveState();
+  $('dlg-edit').close();
+  render();
+  showToast(editingId ? '更新しました' : '保存しました');
+  if (editingId) openDetail(editingId);
+});
+
+// ===== フォルダ管理 =====
+function renderFolderList() {
+  $('folder-list').innerHTML = state.folders.length
+    ? state.folders.map(f => `
+        <div class="folder-row" data-id="${f.id}" ${folderStyle(f.id)}>
+          <span class="swatch" aria-hidden="true"></span>
+          <input type="text" value="${escapeHtml(f.name)}" maxlength="30" aria-label="フォルダ名">
+          <button class="btn danger" data-delete>削除</button>
+        </div>`).join('')
+    : '<p class="hint">フォルダはまだありません。</p>';
+}
+
+$('folder-add-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = $('folder-new-name').value.trim();
+  if (!name) return;
+  if (state.folders.some(f => f.name === name)) { showToast('同じ名前のフォルダがあります'); return; }
+  state.folders.push({ id: createId(), name });
+  saveState();
+  $('folder-new-name').value = '';
+  renderFolderList();
+  render();
+});
+
+// 名前の変更（入力欄からフォーカスが外れたら保存）
+$('folder-list').addEventListener('change', (e) => {
+  const row = e.target.closest('.folder-row');
+  if (!row) return;
+  const folder = state.folders.find(f => f.id === row.dataset.id);
+  const name = e.target.value.trim();
+  if (!name) { e.target.value = folder.name; return; }
+  folder.name = name;
+  saveState();
+  render();
+  showToast('名前を変更しました');
+});
+
+$('folder-list').addEventListener('click', (e) => {
+  if (!e.target.matches('[data-delete]')) return;
+  const id = e.target.closest('.folder-row').dataset.id;
+  const folder = state.folders.find(f => f.id === id);
+  if (!confirm(`フォルダ「${folder.name}」を削除しますか？\n（中のレシピは消えません）`)) return;
+  state.folders = state.folders.filter(f => f.id !== id);
+  // レシピからもこのフォルダの紐づけを外す
+  state.recipes.forEach(r => { r.folderIds = r.folderIds.filter(fid => fid !== id); });
+  saveState();
+  renderFolderList();
+  render();
+});
+
+// ===== CSV書き出し =====
+function openExport() {
+  const options = [
+    { value: FILTER_ALL, label: 'すべてのレシピ' },
+    ...state.folders.map(f => ({ value: f.id, label: `フォルダ「${f.name}」` })),
+  ];
+  const initial = options.some(o => o.value === currentFilter) ? currentFilter : FILTER_ALL;
+  $('export-options').innerHTML = options.map(o => {
+    const count = state.recipes.filter(r => matchesFilter(r, o.value)).length;
+    return `
+      <label>
+        <input type="radio" name="export-target" value="${o.value}" ${o.value === initial ? 'checked' : ''}>
+        <span>${escapeHtml(o.label)} <span class="hint">（${count}件）</span></span>
+      </label>`;
+  }).join('');
+  $('last-backup').textContent = state.lastExportAt
+    ? `前回の書き出し：${formatDate(state.lastExportAt)}`
+    : 'まだ書き出したことがありません。月に1回くらい書き出しておくと安心です。';
+  $('dlg-export').showModal();
+  $('dlg-export').querySelector('.dlg-body').scrollTop = 0;
+}
+
+// CSVの1マスぶんを作る（ダブルクォートで囲み、中の " は "" にする）
+function csvCell(value) {
+  return '"' + String(value ?? '').replace(/"/g, '""') + '"';
+}
+
+function buildCsv(recipes) {
+  const header = CSV_COLUMNS.map(([, label]) => label);
+  const rows = recipes.map(r => CSV_COLUMNS.map(([key]) => {
+    if (key === 'folders') return validFolderIds(r).map(folderName).join(FOLDER_SEPARATOR);
+    if (key === 'createdAt' || key === 'updatedAt') return formatDate(r[key]);
+    return r[key];
+  }));
+  return CSV_BOM + [header, ...rows].map(row => row.map(csvCell).join(',')).join('\r\n');
+}
+
+$('export-run').addEventListener('click', () => {
+  const target = document.querySelector('input[name="export-target"]:checked')?.value || FILTER_ALL;
+  const recipes = state.recipes
+    .filter(r => matchesFilter(r, target))
+    .sort((a, b) => a.createdAt - b.createdAt);
+  if (recipes.length === 0) { showToast('書き出すレシピがありません'); return; }
+
+  const label = target === FILTER_ALL ? 'すべて' : folderName(target);
+  const now = new Date();
+  const stamp = formatDate(now.getTime()).replace(/\//g, '');
+  const fileName = `レシピ_${label}_${stamp}.csv`;
+
+  const blob = new Blob([buildCsv(recipes)], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+
+  // 前回いつバックアップしたかを覚えておく
+  state.lastExportAt = Date.now();
+  saveState();
+
+  $('dlg-export').close();
+  showToast(`${recipes.length}件を書き出しました`);
+});
+
+// ===== CSVから復元 =====
+// CSVの文字列を、行ごと・マスごとの2次元配列にする（"" で囲まれた中の改行やカンマにも対応）
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let inQuotes = false;
+  const src = text.replace(/\r\n?/g, '\n');
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (inQuotes) {
+      if (c === '"' && src[i + 1] === '"') { field += '"'; i++; }
+      else if (c === '"') inQuotes = false;
+      else field += c;
+    } else if (c === '"') {
+      inQuotes = true;
+    } else if (c === ',') {
+      row.push(field); field = '';
+    } else if (c === '\n') {
+      row.push(field); rows.push(row); row = []; field = '';
+    } else {
+      field += c;
+    }
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  // 中身がまったくない行は捨てる
+  return rows.filter(r => r.some(v => v.trim() !== ''));
+}
+
+// ファイルの中身を文字列にする。Excel で上書き保存すると Shift_JIS になることがあるので、その場合も読めるようにする
+function decodeCsvFile(buffer) {
+  let text;
+  try {
+    text = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+  } catch (e) {
+    text = new TextDecoder('shift_jis').decode(buffer);
+  }
+  return text.replace(/^\uFEFF/, '');
+}
+
+// 「2026/10/13」→ その日の時刻（読めなければ今の時刻）
+function parseDate(text) {
+  const m = (text || '').match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime() : Date.now();
+}
+
+// 同じレシピかどうかを見分けるための目印（料理名・材料・作り方が同じなら同じレシピとみなす）
+function recipeKey(r) {
+  return [r.title, r.ingredients, r.steps].map(v => (v || '').trim()).join('\u0000');
+}
+
+// フォルダ名からIDを探す。無ければ新しく作る
+function folderIdByName(name) {
+  const found = state.folders.find(f => f.name === name);
+  if (found) return found.id;
+  const folder = { id: createId(), name };
+  state.folders.push(folder);
+  return folder.id;
+}
+
+async function importCsvFile(file) {
+  let rows;
+  try {
+    rows = parseCsv(decodeCsvFile(await file.arrayBuffer()));
+  } catch (e) {
+    alert('ファイルを読み込めませんでした。');
+    return;
+  }
+  const [header, ...body] = rows;
+  // 見出し行から「どの列に何が入っているか」を調べる（列の順番が入れ替わっていても読める）
+  const indexOf = Object.fromEntries(CSV_COLUMNS.map(([key, label]) => [key, header ? header.indexOf(label) : -1]));
+  if (indexOf.title < 0) {
+    alert('このアプリで書き出したCSVではないようです。\n1行目に「料理名」などの見出しがあるファイルを選んでください。');
+    return;
+  }
+  const cell = (row, key) => (indexOf[key] >= 0 ? (row[indexOf[key]] || '').trim() : '');
+
+  const existingKeys = new Set(state.recipes.map(recipeKey));
+  const toAdd = [];
+  let skipped = 0;
+  for (const row of body) {
+    const title = cell(row, 'title');
+    if (!title) continue;
+    const recipe = {
+      id: createId(),
+      title,
+      servings: cell(row, 'servings'),
+      ingredients: cell(row, 'ingredients'),
+      steps: cell(row, 'steps'),
+      memo: cell(row, 'memo'),
+      url: cell(row, 'url'),
+      urlTitle: cell(row, 'urlTitle'),
+      folderNames: cell(row, 'folders').split(FOLDER_SEPARATOR).map(s => s.trim()).filter(Boolean),
+      createdAt: parseDate(cell(row, 'createdAt')),
+      updatedAt: parseDate(cell(row, 'updatedAt')),
+    };
+    const key = recipeKey(recipe);
+    if (existingKeys.has(key)) { skipped++; continue; }
+    existingKeys.add(key);
+    toAdd.push(recipe);
+  }
+
+  if (toAdd.length === 0) {
+    showToast(skipped ? 'すべて登録済みのレシピでした' : '読み込めるレシピがありませんでした');
+    return;
+  }
+  const message = `${toAdd.length}件のレシピを復元します。` + (skipped ? `\n（すでにある${skipped}件は飛ばします）` : '');
+  if (!confirm(message)) return;
+
+  // フォルダはここで初めて作る（キャンセルされた時に空のフォルダが残らないように）
+  toAdd.forEach(({ folderNames, ...recipe }) => {
+    state.recipes.push({ ...recipe, folderIds: folderNames.map(folderIdByName) });
+  });
+  saveState();
+  $('dlg-export').close();
+  render();
+  showToast(`${toAdd.length}件を復元しました`);
+}
+
+$('import-run').addEventListener('click', () => $('import-file').click());
+$('import-file').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';  // 同じファイルをもう一度選んでも反応するように
+  if (file) importCsvFile(file);
+});
+
+// ===== イベント =====
+$('btn-add').addEventListener('click', () => openEdit(null));
+$('btn-folders').addEventListener('click', () => { renderFolderList(); $('dlg-folders').showModal(); });
+$('btn-export').addEventListener('click', openExport);
+$('btn-help').addEventListener('click', () => {
+  $('dlg-help').showModal();
+  $('dlg-help').querySelector('.dlg-body').scrollTop = 0;
+});
+
+$('search').addEventListener('input', (e) => { searchText = e.target.value.trim(); renderGrid(); });
+
+$('chips').addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  currentFilter = chip.dataset.filter;
+  render();
+});
+
+$('grid').addEventListener('click', (e) => {
+  const card = e.target.closest('.card');
+  if (card) openDetail(card.dataset.id);
+});
+
+// 「閉じる」「キャンセル」ボタン
+document.querySelectorAll('[data-close]').forEach(btn => {
+  btn.addEventListener('click', () => btn.closest('dialog').close());
+});
+
+// ダイアログの外側（暗い部分）をタップしたら閉じる
+document.querySelectorAll('dialog').forEach(dlg => {
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+});
+
+render();
+
+// オフラインでも開けるようにする（ネット上に公開した時だけ動く。ファイルを直接開いた時は何もしない）
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
