@@ -27,9 +27,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   html, body { margin:0; background:#EFF2EE; }
   #root { min-height:100vh; }
 </style>
-<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
+<!-- 外部ライブラリは版を固定し、integrity で中身が変わっていないかブラウザに確認させる（版を上げるときはハッシュも作り直す） -->
+<script crossorigin="anonymous" src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z"></script>
+<script crossorigin="anonymous" src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1"></script>
+<script crossorigin="anonymous" src="https://unpkg.com/@babel/standalone@7.29.20/babel.min.js" integrity="sha384-sPB0dz6WsXUQq1DHfDnpB3BJqMJgODxfkgX8OiRsW0AYQAi81+B8hQBST/zguD74"></script>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
