@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-532MPGJ3');</script>
+  <!-- End Google Tag Manager -->
+  <meta name="robots" content="noindex" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>プチプラくらし手帖 | 100均・掃除・収納メディア</title>
+  <meta name="description" content="100均グッズ・掃除・収納のアイデアを毎日発信するメディア「プチプラくらし手帖」。Instagramで人気のコンテンツを記事でもっと詳しく。" />
+  <link rel="canonical" href="https://pachisroom.com/works/kurashi/" />
+  <!-- OGP（URLを共有したときに表示されるカード） -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="プチプラくらし手帖" />
+  <meta property="og:title" content="プチプラくらし手帖 | 100均・掃除・収納メディア" />
+  <meta property="og:description" content="100均グッズ・掃除・収納のアイデアを毎日発信するメディア「プチプラくらし手帖」。Instagramで人気のコンテンツを記事でもっと詳しく。" />
+  <meta property="og:url" content="https://pachisroom.com/works/kurashi/" />
+  <meta property="og:image" content="https://pachisroom.com/works/kurashi/assets/ogp.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/style.css" />
+  <script src="assets/site.js" defer></script>
+  <style>
+    /* ページ固有のスタイルはここに追加（現状なし） */
+
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-532MPGJ3"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <!-- ヘッダー -->
+  <header>
+    <div class="wrap header-inner">
+      <div class="logo">プチプラ<span>くらし</span>手帖</div>
+      <nav class="nav-links" id="site-nav">
+        <a href="#pickup">注目記事</a>
+        <a href="#articles">記事一覧</a>
+        <a href="#ranking">おすすめ</a>
+        <a href="#instagram">Instagram</a>
+        <a href="contact.html">お問い合わせ</a>
+      </nav>
+      <button type="button" class="icon-btn menu-toggle" aria-label="メニューを開く" aria-expanded="false" aria-controls="site-nav">☰</button>
+    </div>
+  </header>
+
+  <!-- ヒーロー -->
+  <section class="hero">
+    <div class="hero-bg">
+      <img src="https://images.unsplash.com/photo-1617806265182-7b3f847f0b75?auto=format&fit=crop&w=1600&h=900&q=80" alt="プチプラくらし手帖のメインビジュアル" width="1600" height="900" />
+    </div>
+    <div class="hero-overlay">
+      <div class="wrap">
+        <div class="hero-panel">
+          <span class="hero-badge">INSTAGRAM 連動メディア</span>
+          <h1>100均で、<em>もっと</em>心地いい毎日を。</h1>
+          <p>Instagram で発信している掃除・収納アイデアを、記事でもっと詳しく。</p>
+          <div class="hero-ctas">
+            <a href="#articles" class="btn btn-primary">記事を読む</a>
+            <a href="#" class="btn btn-outline">📷 Instagram をフォロー</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 注目記事 -->
+  <section id="pickup">
+    <div class="wrap">
+      <div class="section-heading">
+        <h2>今週の注目記事</h2>
+        <span>PICKUP</span>
+      </div>
+      <div class="article-grid pickup" id="pickup-grid"></div>
+    </div>
+  </section>
+
+  <!-- 記事一覧（タグ絞り込み） -->
+  <section class="alt" id="articles">
+    <div class="wrap">
+      <div class="section-heading">
+        <h2>記事一覧</h2>
+        <span>ARTICLES</span>
+      </div>
+      <div class="tag-filter" id="tag-filter">
+        <button data-tag="all" class="active">すべて</button>
+        <button data-tag="hyakkin">100均</button>
+        <button data-tag="souji">掃除</button>
+        <button data-tag="shuno">収納</button>
+      </div>
+      <div class="article-grid" id="article-grid"></div>
+    </div>
+  </section>
+
+  <!-- 人気ランキング -->
+  <section id="ranking">
+    <div class="wrap">
+      <div class="section-heading">
+        <h2>おすすめ記事</h2>
+        <span>RECOMMEND</span>
+      </div>
+      <div class="ranking-list" id="ranking-list"></div>
+    </div>
+  </section>
+
+  <!-- Instagram -->
+  <!-- Instagram：本物のアカウント名を入れたら を外す -->
+  <section class="alt" id="instagram">
+    <div class="wrap">
+      <div class="section-heading">
+        <h2>Instagram</h2>
+        <span>@petitpura_sample</span>
+      </div>
+      <div class="ig-grid" id="ig-grid"></div>
+    </div>
+  </section>
+
+  <!-- おすすめ商品（アフィリエイト） -->
+  <!-- おすすめ商品：本物のアフィリエイトリンクを入れたら を外す -->
+  <section id="products">
+    <div class="wrap">
+      <div class="section-heading">
+        <h2>編集部おすすめアイテム</h2>
+        <span>PR / AD</span>
+      </div>
+      <div class="product-grid" id="product-grid"></div>
+      <p class="affiliate-disclaimer">
+        ※ 本ページのリンクには楽天ROOM・Amazonアソシエイトのアフィリエイトリンクを含みます。
+      </p>
+    </div>
+  </section>
+
+
+  <!-- フッター -->
+  <footer>
+    <div class="footer-sns">
+      <a href="#" class="icon-btn" title="Instagram">📷</a>
+      <a href="#" class="icon-btn" title="X">✕</a>
+      <a href="#" class="icon-btn" title="LINE">💬</a>
+    </div>
+    <div class="footer-links">
+      <a href="about.html">サイトについて</a>
+      <a href="privacy-policy.html">プライバシーポリシー</a>
+      <a href="terms.html">利用規約</a>
+      <a href="operator.html">運営者情報</a>
+    </div>
+    <p class="footer-note">このサイトはポートフォリオ用に制作した架空のメディアです。</p>
+    <p>&copy; 2026 プチプラくらし手帖</p>
+  </footer>
+
+  <script>
+    // ── 記事データ（記事を追加したら、ここにも1件足す） ──
+    const ARTICLES = [
+      { title: 'ダイソー新商品で叶える、統一感のある冷蔵庫収納', tags: ['hyakkin', 'shuno'], img: 'fridge-storage', excerpt: '透明ケース活用でごちゃつきゼロへ。', slug: 'daiso-fridge-storage' },
+      { title: '頑固な油汚れもスルッと落ちる！キッチン掃除の時短ワザ5選', tags: ['souji'], img: 'kitchen-clean', excerpt: '重曹とセスキ炭酸ソーダの使い分けを解説。', slug: 'kitchen-grease-cleaning' },
+      { title: 'セリアの人気商品だけでできる、洗面所すっきり収納術', tags: ['hyakkin', 'shuno'], img: 'bathroom-storage', excerpt: '狭い洗面台でも真似できるアイデア集。', slug: 'seria-bathroom-storage' },
+      { title: '毎日5分でOK！リビングを綺麗に保つ簡単ルーティン', tags: ['souji'], img: 'living-clean', excerpt: '忙しい日でも続けられる仕組み作り。', slug: 'living-room-cleaning-routine' },
+      { title: '100円とは思えないクオリティ！収納ボックスおすすめ7選', tags: ['hyakkin', 'shuno'], img: 'storage-box', excerpt: '積み重ねOKなアイテムを厳選。', slug: 'storage-box-recommend' },
+      { title: 'お風呂のカビ予防に！掃除のプロが教える換気術', tags: ['souji'], img: 'bath-clean', excerpt: '換気のタイミングだけで発生率が変わる。', slug: 'bath-mold-prevention' },
+      { title: 'ワンルームでも真似できる、狭い部屋の収納アイデア集', tags: ['shuno'], img: 'small-room', excerpt: 'デッドスペースを最大限に活用する方法。', slug: 'small-room-storage-ideas' },
+      { title: 'ダイソー×セリア徹底比較！使える文房具・収納グッズまとめ', tags: ['hyakkin'], img: 'stationery', excerpt: '定番から新商品まで一気にチェック。', slug: 'daiso-seria-stationery-comparison' },
+      { title: 'エアコンの嫌なニオイとサヨナラ！自分でできる掃除の基本', tags: ['souji'], img: 'aircon-clean', excerpt: 'フィルターだけじゃない、内部までスッキリさせる方法。', slug: 'aircon-cleaning' },
+    ];
+
+    const RANKING = [ARTICLES[4], ARTICLES[0], ARTICLES[2], ARTICLES[1], ARTICLES[6]];
+
+    const PRODUCTS = [
+      { name: '折りたたみ収納ボックス 3個セット', price: '¥1,980', img: 'product-box' },
+      { name: '珪藻土バスマット', price: '¥2,480', img: 'product-mat' },
+      { name: '突っ張り棒 極太 2本セット', price: '¥1,280', img: 'product-pole' },
+      { name: '詰め替えボトル 4点セット', price: '¥1,580', img: 'product-bottle' },
+    ];
+
+    const TAG_LABELS = { hyakkin: '100均', souji: '掃除', shuno: '収納' };
+
+    // ── 記事の写真（Unsplash）。キーは記事データの img、値は Unsplash の写真ID ──
+    const PHOTO_IDS = {
+      'interior-desk-corner': 'photo-1617806265182-7b3f847f0b75',
+      'fridge-storage': 'photo-1606859191214-25806e8e2423',
+      'kitchen-clean': 'photo-1556910638-6cdac31d44dc',
+      'bathroom-storage': 'photo-1656214286228-08fdbf520d1e',
+      'living-clean': 'photo-1560185007-5f0bb1866cab',
+      'storage-box': 'photo-1762627105132-f6ed848a23bf',
+      'bath-clean': 'photo-1631215750638-bdde5f616128',
+      'small-room': 'photo-1702014857653-dcea938d51f0',
+      'stationery': 'photo-1766340757091-24765fec340f',
+      'aircon-clean': 'photo-1759772238012-9d5ad59ae637',
+      'product-box': 'photo-1659729752087-98d8fef7b50c',
+      'product-mat': 'photo-1687526360728-f1af24aac201',
+      'product-pole': 'photo-1782097551734-c03eec55c538',
+      'product-bottle': 'photo-1528740561666-dc2479dc08ab',
+    };
+    const CARD_IMG_SIZE = 600;
+    // 写真が未登録のものは仮画像を出す
+    const placeholderUrl = (key) => PHOTO_IDS[key]
+      ? `https://images.unsplash.com/${PHOTO_IDS[key]}?auto=format&fit=crop&w=${CARD_IMG_SIZE}&h=${CARD_IMG_SIZE}&q=80`
+      : `https://picsum.photos/seed/${key}/${CARD_IMG_SIZE}/${CARD_IMG_SIZE}`;
+
+    const tagBadges = (tags) => tags.map((t) => `<span>${TAG_LABELS[t]}</span>`).join('');
+    const articleUrl = (article) => article.slug ? `articles/${article.slug}.html` : '#';
+
+    const articleCardHtml = (article) => `
+      <a class="card" href="${articleUrl(article)}" data-tags="${article.tags.join(',')}">
+        <div class="card-img"><img src="${placeholderUrl(article.img)}" alt="${article.title}" loading="lazy" /></div>
+        <div class="card-body">
+          <div class="card-tags">${tagBadges(article.tags)}</div>
+          <h3>${article.title}</h3>
+          <p>${article.excerpt}</p>
+        </div>
+      </a>`;
+
+    document.getElementById('pickup-grid').innerHTML = ARTICLES.slice(0, 4).map(articleCardHtml).join('');
+    document.getElementById('article-grid').innerHTML = ARTICLES.map(articleCardHtml).join('');
+
+    document.getElementById('ranking-list').innerHTML = RANKING.map((article, index) => `
+      <a class="ranking-item" href="${articleUrl(article)}">
+        <div class="ranking-num">${index + 1}</div>
+        <img src="${placeholderUrl(article.img)}" alt="${article.title}" loading="lazy" />
+        <h3>${article.title}</h3>
+      </a>`).join('');
+
+    document.getElementById('ig-grid').innerHTML = ARTICLES.slice(0, 6).map((article) => `
+      <a href="#" title="${article.title}">
+        <img src="${placeholderUrl(article.img)}" alt="${article.title}" loading="lazy" />
+      </a>`).join('');
+
+    document.getElementById('product-grid').innerHTML = PRODUCTS.map((product) => `
+      <div class="product-card">
+        <img src="${placeholderUrl(product.img)}" alt="${product.name}" loading="lazy" />
+        <div class="product-body">
+          <h3>${product.name}</h3>
+          <div class="product-price">${product.price}</div>
+          <div class="product-links">
+            <a class="rakuten" href="#" rel="nofollow sponsored" target="_blank">楽天ROOM</a>
+            <a class="amazon" href="#" rel="nofollow sponsored" target="_blank">Amazon</a>
+          </div>
+        </div>
+      </div>`).join('');
+
+    // ── タグ絞り込み ──
+    const filterButtons = document.querySelectorAll('#tag-filter button');
+    const articleCards = document.querySelectorAll('#article-grid .card');
+
+    filterButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        filterButtons.forEach((b) => b.classList.remove('active'));
+        button.classList.add('active');
+
+        const selectedTag = button.dataset.tag;
+        articleCards.forEach((card) => {
+          const matches = selectedTag === 'all' || card.dataset.tags.split(',').includes(selectedTag);
+          card.style.display = matches ? '' : 'none';
+        });
+      });
+    });
+  </script>
+
+</body>
+</html>
