@@ -791,3 +791,6 @@ body:has(.work-modal[open]) { overflow: hidden; }
   .hero { padding-top: 32px; }
   .item-lamp { display: none; }
 }
+
+/* 作品一覧（Works）の見出しは、リードのすぐ下なので上の余白を詰める */
+.works-list-label { margin-top: 24px; }
